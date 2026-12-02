@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulmoGuard – Lung Cancer Risk Prediction</title>
+<meta name="description" content="AI-assisted lung cancer risk screening using a supervised machine-learning model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d9488'/%3E%3Cpath d='M16 7v10M16 17c-2 0-5 1-6 4s0 4 2 4 4-2 4-5M16 17c2 0 5 1 6 4s0 4-2 4-4-2-4-5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#bg)"/><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14b8a6"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><path d="M16 7v10M16 17c-2 0-5 1-6 4s0 4 2 4 4-2 4-5M16 17c2 0 5 1 6 4s0 4-2 4-4-2-4-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    PulmoGuard
+  </a>
+  <nav class="links">
+    <a href="#how">How it works</a>
+    <a href="#predict">Risk check</a>
+    <a href="#model">The model</a>
+  </nav>
+  <a class="btn btn-sm" href="#predict">Start check</a>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy reveal">
+    <span class="pill"><i class="dot"></i> Supervised ML · Logistic Regression</span>
+    <h1><h1>Lung Cancer Risk Prediction</h1> <em><h1>Using Machine Learning</h1></em></h1>
+    <p>PulmoGuard analyses 13 clinical and lifestyle indicators with a model trained on over 11,000 patient records to estimate your lung cancer risk — instantly and privately.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#predict">Check my risk
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+    <ul class="stats">
+      <li><b data-count="11477">0</b><span>Patient records</span></li>
+      <li><b data-count="13">0</b><span>Input features</span></li>
+      <li><b data-count="99" data-suffix="%">0</b><span>Test accuracy</span></li>
+    </ul>
+  </div>
+  <div class="hero-art reveal">
+    <svg viewBox="0 0 400 400" class="lungs" role="img" aria-label="Illustration of lungs">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+        <linearGradient id="lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#14b8a6" stop-opacity=".25"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="200" cy="200" r="190" fill="url(#halo)" class="halo"/>
+      <circle cx="200" cy="200" r="160" fill="none" stroke="#99f6e4" stroke-dasharray="3 9" stroke-width="2" class="orbit"/>
+      <g class="breathe">
+        <path d="M188 120v78c0 8-4 14-12 18" stroke="#0f766e" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M212 120v78c0 8 4 14 12 18" stroke="#0f766e" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M200 70v70" stroke="#0f766e" stroke-width="11" stroke-linecap="round"/>
+        <path d="M172 150c-40 6-72 52-78 110-4 40 14 62 44 56 26-5 40-26 40-62V168c0-14-2-22-6-18z" fill="url(#lg1)"/>
+        <path d="M228 150c40 6 72 52 78 110 4 40-14 62-44 56-26-5-40-26-40-62V168c0-14 2-22 6-18z" fill="url(#lg2)"/>
+        <g stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M160 190c-14 12-24 30-28 52M150 232c-8 6-14 16-16 28M150 205c-10 0-18 6-22 14"/>
+          <path d="M240 190c14 12 24 30 28 52M250 232c8 6 14 16 16 28M250 205c10 0 18 6 22 14"/>
+        </g>
+      </g>
+      <g class="float f1"><rect x="20" y="90" width="118" height="46" rx="14" fill="#fff"/><circle cx="43" cy="113" r="9" fill="#ccfbf1"/><path d="M39 113l3 3 6-6" stroke="#0d9488" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="118" font-size="13" font-weight="600" fill="#0f172a">Instant result</text></g>
+      <g class="float f2"><rect x="268" y="300" width="112" height="46" rx="14" fill="#fff"/><circle cx="291" cy="323" r="9" fill="#e0f2fe"/><path d="M287 323h8M291 319v8" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/><text x="308" y="328" font-size="13" font-weight="600" fill="#0f172a">Private</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="section" id="how">
+  <div class="section-head reveal"><span class="eyebrow">How it works</span><h2>Three simple steps to your result</h2></div>
+  <div class="steps-grid">
+    <article class="card reveal"><span class="num">01</span><h3>Tell us about you</h3><p>Share your age and gender — the baseline for the model.</p></article>
+    <article class="card reveal"><span class="num">02</span><h3>Report symptoms &amp; habits</h3><p>Answer simple yes/no questions about symptoms, lifestyle and history.</p></article>
+    <article class="card reveal"><span class="num">03</span><h3>Get your risk profile</h3><p>See a probability score, risk level and the factors that influenced it.</p></article>
+  </div>
+</section>
+
+<!-- PREDICT -->
+<section class="section" id="predict">
+  <div class="section-head reveal"><span class="eyebrow">Risk check</span><h2>Your personal assessment</h2><p>Takes about 45 seconds. Nothing is stored.</p></div>
+
+  <div class="wizard card reveal" id="wizard">
+    <ol class="progress" id="progress">
+      <li class="active"><span>1</span>Profile</li>
+      <li><span>2</span>Symptoms</li>
+      <li><span>3</span>Lifestyle &amp; history</li>
+    </ol>
+    <div class="bar"><i id="barFill"></i></div>
+
+    <form id="form" novalidate>
+      <!-- step 1 -->
+      <div class="step active" data-step="1">
+        <h3>Let’s start with the basics</h3>
+        <div class="field">
+          <label for="age">Age <output id="ageOut">45</output></label>
+          <input type="range" id="ageRange" min="18" max="100" value="45" aria-label="Age slider">
+          <div class="age-row"><input type="number" id="age" min="1" max="120" value="45" inputmode="numeric"><span>years</span></div>
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <div class="choice-grid two" role="radiogroup" aria-label="Gender">
+            <label class="choice"><input type="radio" name="gender" value="M"><span><b>♂</b>Male</span></label>
+            <label class="choice"><input type="radio" name="gender" value="F"><span><b>♀</b>Female</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- step 2 -->
+      <div class="step" data-step="2">
+        <h3>Are you experiencing any of these?</h3>
+        <p class="hint">Tap to switch on every symptom that applies.</p>
+        <div class="toggle-grid" id="symptoms"></div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="step" data-step="3">
+        <h3>Lifestyle &amp; medical history</h3>
+        <p class="hint">Tap to switch on every statement that applies to you.</p>
+        <div class="toggle-grid" id="lifestyle"></div>
+      </div>
+
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="prev" hidden>← Back</button>
+        <button type="button" class="btn" id="next">Continue →</button>
+      </div>
+    </form>
+
+    <!-- loading -->
+    <div class="loading" id="loading" hidden><div class="spinner"></div><p>Analysing your responses…</p></div>
+
+    <!-- result -->
+    <div class="result" id="result" hidden>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 240 150" class="gauge" role="img" aria-label="Risk gauge">
+          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#10b981"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
+          <path d="M30 120a90 90 0 0 1 180 0" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
+          <path id="gArc" d="M30 120a90 90 0 0 1 180 0" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <g id="needle" style="transform-origin:120px 120px;transform:rotate(-90deg)"><path d="M120 120L120 48" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="120" r="9" fill="#0f172a"/><circle cx="120" cy="120" r="3.5" fill="#fff"/></g>
+        </svg>
+        <div class="gauge-val"><b id="probVal">0</b><span>%</span></div>
+      </div>
+      <div class="badge" id="riskBadge">—</div>
+      <h3 id="riskTitle"></h3>
+      <p id="riskText" class="muted"></p>
+
+      <div class="factors" id="factorsBox">
+        <h4>What influenced this result</h4>
+        <ul id="factors"></ul>
+      </div>
+
+      <div class="disclaimer"><b>Important:</b> this tool is an educational machine-learning demonstration, not a medical diagnosis. Please consult a qualified doctor for any health concern.</div>
+      <div class="actions center"><button class="btn" id="again" type="button">Start a new check</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL -->
+<section class="section" id="model">
+  <div class="section-head reveal"><span class="eyebrow">Under the hood</span><h2>The machine-learning pipeline</h2><p>A supervised binary classifier, trained and compared against three alternatives.</p></div>
+  <div class="pipeline reveal">
+    <div><b>1</b><h4>Clean</h4><p>Median/mode imputation, 20 duplicates removed, IQR outlier check</p></div>
+    <div><b>2</b><h4>Encode</h4><p>Ordinal encoding for gender</p></div>
+    <div><b>3</b><h4>Select</h4><p>Weak features dropped: <code>allergy</code>, <code>anxiety</code></p></div>
+    <div><b>4</b><h4>Scale &amp; train</h4><p>80/20 stratified split, StandardScaler</p></div>
+    <div><b>5</b><h4>Compare</h4><p>Best model chosen by F1 score</p></div>
+  </div>
+  <div class="card table-card reveal">
+    <table id="metricsTable">
+      <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+      <tbody>
+      {% for name, r in metrics.get('results', {}).items() %}
+        <tr class="{{ 'best' if name == metrics.get('best') else '' }}">
+          <td>{{ name }}{% if name == metrics.get('best') %} <span class="tag">Selected</span>{% endif %}</td>
+          <td>{{ '%.2f'|format(r.accuracy*100) }}%</td><td>{{ '%.2f'|format(r.precision*100) }}%</td>
+          <td>{{ '%.2f'|format(r.recall*100) }}%</td><td>{{ '%.2f'|format(r.f1*100) }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <p><b>PulmoGuard</b> · Final-year supervised learning project · For educational use only — not a substitute for professional medical advice.</p>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
